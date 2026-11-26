@@ -1,0 +1,27 @@
+telemetry:
+  enabled: true
+  service_name: vision-model-benchmark
+
+  tracing:
+    enabled: true
+    sample_ratio: 1.0
+    exporter:
+      console: true
+      otlp: false
+      otlp_endpoint: http://localhost:4317
+
+  metrics:
+    enabled: true
+    export_interval_ms: 5000
+    exporter:
+      console: true
+      otlp: false
+      otlp_endpoint: http://localhost:4317
+
+  logging:
+    enabled: true
+    level: INFO
+    exporter:
+      console: true
+      otlp: false
+      otlp_endpoint: http://localhost:4317

@@ -1,0 +1,17 @@
+# Dataset assets
+/data/raw/
+/data/processed/
+
+# Training artifacts
+/artifacts/
+/checkpoints/
+/experiments.db
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment
+.env
