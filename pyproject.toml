@@ -30,6 +30,7 @@ vision-benchmark = "vision_model_benchmark.cli:main"
 requires = ["uv_build>=0.12.13,<0.13.0"]
 build-backend = "uv_build"
 
+
 [dependency-groups]
 dev = [
     "pyright>=1.1.414",
@@ -37,3 +38,27 @@ dev = [
     "ruff>=0.17.6",
     "types-pyyaml>=6.0.12.20261122",
 ]
+
+[tool.ruff]
+target-version= "py312"
+line-length = 88
+src = ["src","tests"]
+
+[tool.ruff.lint]
+select=[
+    "E",    # pycodestyle errors
+    "F",    # Pyflakes
+    "W",    # pycodestyle warnings
+    "I",    # import sorting
+    "UP",   # Python syntax modernization
+    "B",    # potential bugs
+    "SIM",  # code simplification
+    "RUF",  # Ruff-specific rules
+]
+ignore = ["E501"]
+fixable = ["I", "F401", "F601", "F811"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"

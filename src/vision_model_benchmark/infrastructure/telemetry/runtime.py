@@ -1,42 +1,44 @@
-from dataclasses import dataclass
 import logging
+from dataclasses import dataclass
 
+from opentelemetry.sdk._logs import LoggerProvider
 from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk._logs import LoggerProvider
 
 
 @dataclass(frozen=True)
 class LoggingRuntime:
-    provider:LoggerProvider
-    handler:logging.Handler
-    
+    provider: LoggerProvider
+    handler: logging.Handler
+
     def shutdown(self):
         logging.getLogger().removeHandler(self.handler)
         self.handler.close()
         self.provider.shutdown()
-        
+
+
 @dataclass(frozen=True)
 class MetricsRuntime:
-    provider:MeterProvider
-    
+    provider: MeterProvider
+
     def shutdown(self):
         self.provider.shutdown()
+
 
 @dataclass(frozen=True)
 class TracingRuntime:
-    provider:TracerProvider
-    
+    provider: TracerProvider
+
     def shutdown(self):
         self.provider.shutdown()
-        
+
 
 @dataclass(frozen=True)
 class TelemetryRuntime:
-    tracer_runtime:TracingRuntime | None
-    meter_runtime:MetricsRuntime  | None
-    logger_runtime:LoggingRuntime | None
-    
+    tracer_runtime: TracingRuntime | None
+    meter_runtime: MetricsRuntime | None
+    logger_runtime: LoggingRuntime | None
+
     def shutdown(self) -> None:
         try:
             if self.meter_runtime is not None:
