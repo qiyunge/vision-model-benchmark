@@ -103,9 +103,9 @@ class DataLoaderSpec:
 @dataclass(frozen=True)
 class DataSpec:
     root: Path
-    split_spec: SplitSpec = field(default_factory=SplitSpec)
-    transform_spec: TransformSpec = field(default_factory=TransformSpec)
-    loader_spec: DataLoaderSpec = field(default_factory=DataLoaderSpec)
+    split: SplitSpec = field(default_factory=SplitSpec)
+    transform: TransformSpec = field(default_factory=TransformSpec)
+    loader: DataLoaderSpec = field(default_factory=DataLoaderSpec)
 
 
 @dataclass(frozen=True)

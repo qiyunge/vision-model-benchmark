@@ -1,28 +1,24 @@
-
-import torch
 import math
 
+import pytest
+import torch
 from torch import nn
 from torch.utils.data import DataLoader
-import pytest
 
-from vision_model_benchmark.training.engine import train_epoch, evaluate_epoch
-from vision_model_benchmark.training.precision import Precision, build_grad_scaler
 from vision_model_benchmark.models.contracts import TrainingMode
+from vision_model_benchmark.training.engine import evaluate_epoch, train_epoch
+from vision_model_benchmark.training.precision import Precision, build_grad_scaler
 
 
 @pytest.fixture
 def device() -> torch.device:
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+
 @pytest.fixture
 def model() -> torch.nn.Module:
     torch.manual_seed(42)
-    return torch.nn.Sequential(
-        nn.Linear(4, 8),
-        nn.ReLU(),
-        nn.Linear(8, 3)
-    )
+    return torch.nn.Sequential(nn.Linear(4, 8), nn.ReLU(), nn.Linear(8, 3))
 
 
 @pytest.fixture
@@ -31,8 +27,9 @@ def dataloader() -> DataLoader:
     images = torch.randn(34, 4, generator=generator)
     labels = torch.randint(0, 3, (34,), generator=generator)
     dataset = torch.utils.data.TensorDataset(images, labels)
-    
+
     return DataLoader(dataset, batch_size=8, shuffle=True)
+
 
 def test_train_epoch(
     model: nn.Module,
@@ -53,10 +50,7 @@ def test_train_epoch(
         device,
     )
 
-    before = [
-        p.detach().clone()
-        for p in model.parameters()
-    ]
+    before = [p.detach().clone() for p in model.parameters()]
 
     result = train_epoch(
         model=model,
@@ -87,7 +81,8 @@ def test_train_epoch(
             strict=True,
         )
     )
-    
+
+
 @pytest.mark.parametrize("weighted", [False, True])
 def test_evaluate_epoch(
     model: nn.Module,
@@ -97,18 +92,11 @@ def test_evaluate_epoch(
 ) -> None:
     model.to(device)
 
-    weight = (
-        torch.tensor([1.0, 2.0, 3.0], device=device)
-        if weighted
-        else None
-    )
+    weight = torch.tensor([1.0, 2.0, 3.0], device=device) if weighted else None
 
     criterion = nn.CrossEntropyLoss(weight=weight)
 
-    before = [
-        p.detach().clone()
-        for p in model.parameters()
-    ]
+    before = [p.detach().clone() for p in model.parameters()]
 
     result = evaluate_epoch(
         model=model,
@@ -131,12 +119,7 @@ def test_evaluate_epoch(
             labels,
         ).item()
 
-        expected_accuracy = (
-            (logits.argmax(dim=1) == labels)
-            .float()
-            .mean()
-            .item()
-        )
+        expected_accuracy = (logits.argmax(dim=1) == labels).float().mean().item()
 
     assert result.num_samples == 34
     assert result.num_batches == 5
@@ -154,8 +137,8 @@ def test_evaluate_epoch(
             strict=True,
         )
     )
-    
-    
+
+
 def test_feature_extraction(
     dataloader: DataLoader,
     device: torch.device,
@@ -174,8 +157,7 @@ def test_feature_extraction(
     model = nn.Sequential(backbone, head).to(device)
 
     backbone_before = {
-        name: value.detach().clone()
-        for name, value in backbone.state_dict().items()
+        name: value.detach().clone() for name, value in backbone.state_dict().items()
     }
 
     head_before = head.weight.detach().clone()
@@ -203,10 +185,7 @@ def test_feature_extraction(
         assert torch.equal(value, backbone_before[name])
 
     # Frozen parameters have no gradients.
-    assert all(
-        p.grad is None
-        for p in backbone.parameters()
-    )
+    assert all(p.grad is None for p in backbone.parameters())
 
     # Classification head has been updated.
     assert not torch.equal(head.weight, head_before)

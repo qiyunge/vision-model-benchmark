@@ -12,10 +12,10 @@ tracer = trace.get_tracer(__name__)
 def build_data(spec: DataSpec) -> DataBundle:
     with tracer.start_as_current_span("data.build") as span:
         manifest = discover_dataset(spec.root)
-        splits = create_splits(manifest, spec.split_spec)
+        splits = create_splits(manifest, spec.split)
 
-        datasets = build_datasets(manifest, splits, spec.transform_spec)
-        loaders = build_loaders(datasets, spec.loader_spec)
+        datasets = build_datasets(manifest, splits, spec.transform)
+        loaders = build_loaders(datasets, spec.loader)
 
         span.set_attribute("data.num_classes", len(manifest.classes))
         span.set_attribute("data.num_samples", len(manifest.samples))

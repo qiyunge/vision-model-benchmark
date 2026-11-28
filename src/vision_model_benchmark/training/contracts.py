@@ -92,49 +92,55 @@ class EpochResult:
 
     @property
     def loss(self) -> float:
-        return self.loss_sum / self.loss_weighted_sum if self.loss_weighted_sum > 0 else 0.0
+        return (
+            self.loss_sum / self.loss_weighted_sum
+            if self.loss_weighted_sum > 0
+            else 0.0
+        )
 
 
 class Precision(StrEnum):
     FP32 = "fp32"
     FP16 = "fp16"
     BF16 = "bf16"
-    
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class TrainingSpec:
     epochs: int = 10
     precision: Precision = Precision.FP32
     max_grad_norm: float | None = None
-    
+
     def __post_init__(self):
         if self.epochs < 1:
             raise ValueError("epochs must be at least 1")
-        if self.max_grad_norm is not None:
-            if (not math.isfinite(self.max_grad_norm)) or self.max_grad_norm <= 0.0:
-                raise ValueError("max_grad_norm must be positive if provided")
-            
+        if self.max_grad_norm is not None and (
+            not math.isfinite(self.max_grad_norm) or self.max_grad_norm <= 0.0
+        ):
+            raise ValueError("max_grad_norm must be positive if provided")
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EpochRecord:
     epoch: int
     train_result: EpochResult
     eval_result: EpochResult
     learning_rates: tuple[float, ...]
-    
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class TrainingResult:
     history: tuple[EpochRecord, ...]
     duration_seconds: float  # Total training duration in seconds
-    
+
     @property
     def num_epochs(self) -> int:
         return len(self.history)
+
     @property
     def best_epoch(self) -> EpochRecord:
-        return min(
-            self.history,
-            key=lambda record: record.eval_result.loss
-        )
-        
+        return min(self.history, key=lambda record: record.eval_result.loss)
+
     @property
     def last_epoch(self) -> EpochRecord:
         return self.history[-1] if self.history else None

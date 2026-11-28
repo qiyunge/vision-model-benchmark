@@ -27,5 +27,5 @@ def build_loss(loss_spec: LossSpec, *, num_classes: int) -> nn.CrossEntropyLoss:
             weight = torch.tensor(loss_spec.class_weights, dtype=torch.float32)
 
         return nn.CrossEntropyLoss(
-                weight=weight, label_smoothing=loss_spec.label_smoothing
-            )
+            weight=weight, label_smoothing=loss_spec.label_smoothing
+        )

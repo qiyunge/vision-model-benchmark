@@ -17,12 +17,7 @@ class TrainingMode(StrEnum):
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ModelSpec:
     name: ModelName
-    num_classes: int
     training_mode: TrainingMode = TrainingMode.FROM_SCRATCH
-
-    def __post_init__(self):
-        if self.num_classes < 2:
-            raise ValueError("num_classes must be at least 2")
 
     @property
     def pretrained(self) -> bool:

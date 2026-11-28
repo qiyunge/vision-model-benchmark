@@ -13,7 +13,7 @@ from vision_model_benchmark.models.contracts import ModelName, ModelSpec
 tracer = trace.get_tracer(__name__)
 
 
-def build_resnet(spec: ModelSpec) -> ResNet:
+def build_resnet(spec: ModelSpec, *, num_classes: int) -> ResNet:
 
     with tracer.start_as_current_span("build_resnet"):
         match spec.name:
@@ -31,6 +31,6 @@ def build_resnet(spec: ModelSpec) -> ResNet:
         if spec.freeze_backbone:
             model.requires_grad_(False)
 
-        model.fc = nn.Linear(model.fc.in_features, spec.num_classes)
+        model.fc = nn.Linear(model.fc.in_features, num_classes)
 
         return model

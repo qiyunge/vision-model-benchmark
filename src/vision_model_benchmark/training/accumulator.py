@@ -6,15 +6,9 @@ from .contracts import EpochResult
 
 class EpochAccumulator:
     def __init__(self, device: torch.device) -> None:
-        self._loss_sum = torch.zeros(
-            (), device=device, dtype=torch.float32
-        )
-        self._loss_weight_sum = torch.zeros(
-            (), device=device, dtype=torch.float32
-        )
-        self._num_correct = torch.zeros(
-            (), device=device, dtype=torch.int64
-        )
+        self._loss_sum = torch.zeros((), device=device, dtype=torch.float32)
+        self._loss_weight_sum = torch.zeros((), device=device, dtype=torch.float32)
+        self._num_correct = torch.zeros((), device=device, dtype=torch.int64)
 
         self._num_samples = 0
         self._num_batches = 0
@@ -39,9 +33,7 @@ class EpochAccumulator:
 
         predictions = logits.argmax(dim=1)
 
-        self._num_correct += (
-            predictions == labels
-        ).sum()
+        self._num_correct += (predictions == labels).sum()
 
         self._num_samples += batch_size
         self._num_batches += 1

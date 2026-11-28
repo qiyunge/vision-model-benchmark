@@ -15,6 +15,7 @@ from vision_model_benchmark.training.contracts import (
 )
 from vision_model_benchmark.training.trainer import Trainer
 
+
 @pytest.fixture
 def dataloaders() -> tuple[DataLoader, DataLoader]:
     generator = torch.Generator().manual_seed(42)
@@ -37,7 +38,8 @@ def dataloaders() -> tuple[DataLoader, DataLoader]:
         DataLoader(train_dataset, batch_size=16),
         DataLoader(val_dataset, batch_size=16),
     )
-    
+
+
 @pytest.fixture
 def trainer() -> Trainer:
     torch.manual_seed(42)
@@ -70,7 +72,8 @@ def trainer() -> Trainer:
         ),
         loss_spec=LossSpec(),
     )
-    
+
+
 def test_trainer_fit(
     trainer: Trainer,
     dataloaders: tuple[DataLoader, DataLoader],
@@ -104,10 +107,10 @@ def test_trainer_fit(
     assert result.last_epoch == result.history[-1]
 
     assert result.best_epoch.eval_result.loss == min(
-        record.eval_result.loss
-        for record in result.history
+        record.eval_result.loss for record in result.history
     )
-    
+
+
 def test_trainer_scheduler(
     trainer: Trainer,
     dataloaders: tuple[DataLoader, DataLoader],
@@ -119,17 +122,14 @@ def test_trainer_scheduler(
         val_loader,
     )
 
-    learning_rates = [
-        record.learning_rates[0]
-        for record in result.history
-    ]
+    learning_rates = [record.learning_rates[0] for record in result.history]
 
-    assert learning_rates == pytest.approx([
-        0.1,
-        0.05,
-        0.025,
-    ])
-
-    assert trainer.optimizer.param_groups[0]["lr"] == (
-        pytest.approx(0.0125)
+    assert learning_rates == pytest.approx(
+        [
+            0.1,
+            0.05,
+            0.025,
+        ]
     )
+
+    assert trainer.optimizer.param_groups[0]["lr"] == (pytest.approx(0.0125))

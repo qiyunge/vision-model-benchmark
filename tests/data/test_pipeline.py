@@ -32,9 +32,9 @@ def test_build_data(image_root):
 
     spec = DataSpec(
         root=image_root,
-        split_spec=SplitSpec(train_ratio=0.7, val_ratio=0.2, test_ratio=0.1),
-        transform_spec=TransformSpec(),
-        loader_spec=DataLoaderSpec(batch_size=4, shuffle=True),
+        split=SplitSpec(train_ratio=0.7, val_ratio=0.2, test_ratio=0.1),
+        transform=TransformSpec(),
+        loader=DataLoaderSpec(batch_size=4, shuffle=True),
     )
 
     data = build_data(spec)

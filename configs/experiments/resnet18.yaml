@@ -1,0 +1,40 @@
+name: resnet18-feature-extraction
+
+
+seed: 42
+device: cuda
+output_dir: outputs
+
+data:
+  root: data/raw
+  split:
+    train_ratio: 0.8
+    val_ratio: 0.1
+    test_ratio: 0.1
+  transform:
+    crop_size: 224
+    resize_size: 224
+  loader:
+    batch_size: 32
+    num_workers: 0
+
+model:
+  name: resnet18
+  training_mode: from_scratch
+
+training:
+  epochs: 3
+  precision: fp16
+  max_grad_norm: null
+
+optimizer:
+  name: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+
+scheduler:
+  name: none
+
+loss:
+  label_smoothing: 0.0
+  class_weights: null
