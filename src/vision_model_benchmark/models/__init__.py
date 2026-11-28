@@ -1,4 +1,9 @@
+from .contracts import ModelName, ModelSpec, TrainingMode
 from .factory import build_model
-from .contracts import ModelSpec, ModelName,TrainingMode
 
-__all__ = ["build_model", "ModelSpec", "ModelName", "TrainingMode"]
+__all__ = [
+    "ModelName",
+    "ModelSpec",
+    "TrainingMode",
+    "build_model",
+]

@@ -3,7 +3,6 @@ from torchvision import transforms as T
 from vision_model_benchmark.data.contracts import TransformSpec
 
 
-
 def create_transform(spec: TransformSpec, augment: bool = False) -> T.Compose:
 
     operations = []

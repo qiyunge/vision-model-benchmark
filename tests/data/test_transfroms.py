@@ -14,7 +14,7 @@ def test_invalid_transform_spec():
 
 def test_transform_output():
     spec = TransformSpec(resize_size=256, crop_size=224)
-    transform = create_transform(spec,augment=True)
+    transform = create_transform(spec, augment=True)
     image = Image.new("RGB", (300, 300), color=(128, 64, 32))
     output = transform(image)
 
