@@ -5,6 +5,7 @@ from vision_model_benchmark.training.contracts import TrainingResult
 from vision_model_benchmark.training.metrics import record_epoch_metrics
 from vision_model_benchmark.data.pipeline import build_data
 from vision_model_benchmark.training.trainer import Trainer
+from vision_model_benchmark.training.callbacks import EpochProgressBarCallback, MetricsCallback, BatchProgressBarCallback
 
 from .config import ExperimentConfig
 from .runtime import ExperimentRuntime, initialize_experiment_runtime
@@ -35,9 +36,13 @@ def run_experiment(
                         training_spec=config.training,
                         optimizer_spec=config.optimizer,
                         scheduler_spec=config.scheduler,
-                        loss_spec=config.loss
-                        )
-        
+                        loss_spec=config.loss,
+                        epoch_callbacks=[EpochProgressBarCallback(total_epochs=config.training.epochs), 
+                                   MetricsCallback()]
+                        ,
+                        batch_training_callbacks=[BatchProgressBarCallback()],
+                        batch_evaluation_callbacks=[BatchProgressBarCallback()]
+        )
         result = trainer.fit(
             data_bundle.loaders.train,
             data_bundle.loaders.val,

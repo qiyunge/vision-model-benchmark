@@ -11,6 +11,7 @@ from ..models.contracts import TrainingMode
 from .accumulator import EpochAccumulator
 from .contracts import EpochResult
 from .precision import Precision, resolve_dtype
+from .callbacks import BatchCallback
 
 tracer = trace.get_tracer(__name__)
 
@@ -39,6 +40,7 @@ def train_epoch(
     precision: Precision,
     scaler: torch.amp.GradScaler,
     max_grad_norm: float | None = None,
+    callbacks: list[BatchCallback] | None = None,
 ) -> EpochResult:
     with tracer.start_as_current_span("training.epoch.train") as span:
         set_training_mode(model, mode)
@@ -47,13 +49,17 @@ def train_epoch(
         if device.type == "cuda":
             torch.cuda.synchronize(device)
 
-        start = perf_counter()
         
-        with tqdm( dataloader, unit="batch", desc="Training", leave=False, dynamic_ncols=True) as progress:
-
-            for images, labels in progress:
+        for callback in callbacks or []:
+            callback.on_start(len(dataloader))
+        start = perf_counter() 
+        try:
+            for batch_index, (images, labels) in enumerate(dataloader):
                 images = images.to(device, non_blocking=True)
                 labels = labels.to(device, non_blocking=True)
+                
+                for callback in callbacks or []:
+                    callback.on_batch_start(batch_index)
 
                 optimizer.zero_grad(set_to_none=True)
 
@@ -75,7 +81,13 @@ def train_epoch(
                 scaler.update()
 
                 accumulator.update(loss, logits, labels, criterion)
-
+                #hook
+                for callback in callbacks or []:
+                    callback.on_batch_end(batch_index)
+        finally:
+            for callback in callbacks or []:
+                callback.on_end()
+                
         if device.type == "cuda":
             torch.cuda.synchronize(device)
 
@@ -102,6 +114,7 @@ def evaluate_epoch(
     device: torch.device,
     *,
     precision: Precision,
+    callbacks: list[BatchCallback] | None = None,
 ) -> EpochResult:
     with tracer.start_as_current_span("training.epoch.evaluate") as span:
         model.eval()
@@ -110,9 +123,13 @@ def evaluate_epoch(
         if device.type == "cuda":
             torch.cuda.synchronize(device)
         start = perf_counter()
-
-        with tqdm( dataloader, unit="batch", desc="Evaluating", leave=False, dynamic_ncols=True) as progress:
-            for images, labels in progress:
+        for callback in callbacks or []:
+            callback.on_start(len(dataloader))
+        try:
+            for batch_index, (images, labels) in enumerate(dataloader):
+                for callback in callbacks or []:
+                    callback.on_batch_start(batch_index)
+                    
                 images = images.to(device, non_blocking=True)
                 labels = labels.to(device, non_blocking=True)
                 
@@ -125,7 +142,11 @@ def evaluate_epoch(
                     loss = criterion(logits, labels)
 
                 accumulator.update(loss, logits, labels, criterion)
-
+                for callback in callbacks or []:
+                    callback.on_batch_end(batch_index)
+        finally:
+            for callback in callbacks or []:
+                callback.on_end()
         if device.type == "cuda":
             torch.cuda.synchronize(device)
         results = accumulator.result(perf_counter() - start)
