@@ -1,24 +1,25 @@
 import argparse
 from pathlib import Path
-from vision_model_benchmark.training.contracts import TrainingResult
+
 from vision_model_benchmark.experiment.config import load_experiment_config
 from vision_model_benchmark.experiment.pipeline import run_experiment
-def parse_args()-> argparse.Namespace:
+from vision_model_benchmark.training.contracts import TrainingResult
+
+
+def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog='vision_model_benchmark',
-        description='A benchmarking tool for vision models.',   
+        prog="vision_model_benchmark",
+        description="A benchmarking tool for vision models.",
     )
-    
+
     parser.add_argument(
-        '--config',
+        "--config",
         type=Path,
         required=True,
-        help='Path to the experiment configuration file.',
+        help="Path to the experiment configuration file.",
     )
-    
+
     return parser.parse_args()
-
-
 
 
 def print_result(result: TrainingResult) -> None:
@@ -47,7 +48,8 @@ def print_result(result: TrainingResult) -> None:
     print(f"Best validation loss: {best.eval_result.loss:.4f}")
     print(f"Validation accuracy: {best.eval_result.accuracy:.2%}")
     print(f"Total duration: {result.duration_seconds:.2f}s")
-    
+
+
 def main() -> None:
     args = parse_args()
     config = load_experiment_config(args.config)

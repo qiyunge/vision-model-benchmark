@@ -2,7 +2,6 @@ import logging
 from time import perf_counter
 
 import torch
-from tqdm.auto import tqdm
 from opentelemetry import trace
 from torch import nn
 from torch.utils.data import DataLoader
@@ -16,14 +15,13 @@ from vision_model_benchmark.training.contracts import (
     TrainingSpec,
 )
 from vision_model_benchmark.training.loss import build_loss
-from vision_model_benchmark.training.metrics import record_epoch_metrics
 from vision_model_benchmark.training.optimizer import build_optimizer
 from vision_model_benchmark.training.precision import build_grad_scaler
 from vision_model_benchmark.training.scheduler import build_scheduler, step_scheduler
 
+from .callbacks import BatchCallback, EpochCallback
 from .contracts import EpochRecord, TrainingResult
 from .engine import evaluate_epoch, train_epoch
-from .callbacks import EpochCallback, BatchCallback
 
 tracer = trace.get_tracer(__name__)
 logger = logging.getLogger(__name__)
@@ -84,22 +82,20 @@ class Trainer:
 
             start = perf_counter()
 
-            
             for epoch in range(1, self.spec.epochs + 1):
-               
                 record = self._run_epoch(
                     epoch=epoch,
                     train_dataloader=train_dataloader,
                     val_dataloader=val_dataloader,
                     eval_precision=eval_precision,
                 )
-                
+
                 history.append(record)
 
             result = TrainingResult(
                 history=tuple(history), duration_seconds=perf_counter() - start
             )
-            
+
             for callback in self.callbacks:
                 callback.on_training_end(result)
             logger.info("Training completed")
@@ -114,10 +110,9 @@ class Trainer:
     ) -> EpochRecord:
         with tracer.start_as_current_span("training.epoch") as span:
             span.set_attribute("training.epoch", epoch)
-            
+
             for callback in self.callbacks:
                 callback.on_epoch_start(epoch)
-                        
 
             learning_rates = tuple(
                 float(group["lr"]) for group in self.optimizer.param_groups
@@ -152,7 +147,7 @@ class Trainer:
                 eval_result=eval_result,
                 learning_rates=learning_rates,
             )
-            
+
             for callback in self.callbacks:
                 callback.on_epoch_end(record)
 

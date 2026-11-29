@@ -1,17 +1,15 @@
 from time import perf_counter
 
 import torch
-from tqdm.auto import tqdm
 from opentelemetry import trace
 from torch import nn
 from torch.utils.data import DataLoader
 
-
 from ..models.contracts import TrainingMode
 from .accumulator import EpochAccumulator
+from .callbacks import BatchCallback
 from .contracts import EpochResult
 from .precision import Precision, resolve_dtype
-from .callbacks import BatchCallback
 
 tracer = trace.get_tracer(__name__)
 
@@ -49,15 +47,14 @@ def train_epoch(
         if device.type == "cuda":
             torch.cuda.synchronize(device)
 
-        
         for callback in callbacks or []:
             callback.on_start(len(dataloader))
-        start = perf_counter() 
+        start = perf_counter()
         try:
             for batch_index, (images, labels) in enumerate(dataloader):
                 images = images.to(device, non_blocking=True)
                 labels = labels.to(device, non_blocking=True)
-                
+
                 for callback in callbacks or []:
                     callback.on_batch_start(batch_index)
 
@@ -81,13 +78,13 @@ def train_epoch(
                 scaler.update()
 
                 accumulator.update(loss, logits, labels, criterion)
-                #hook
+                # hook
                 for callback in callbacks or []:
                     callback.on_batch_end(batch_index)
         finally:
             for callback in callbacks or []:
                 callback.on_end()
-                
+
         if device.type == "cuda":
             torch.cuda.synchronize(device)
 
@@ -129,15 +126,15 @@ def evaluate_epoch(
             for batch_index, (images, labels) in enumerate(dataloader):
                 for callback in callbacks or []:
                     callback.on_batch_start(batch_index)
-                    
+
                 images = images.to(device, non_blocking=True)
                 labels = labels.to(device, non_blocking=True)
-                
+
                 with torch.autocast(
                     device_type=device.type,
-                dtype=resolve_dtype(precision),
-                enabled=precision != Precision.FP32,
-            ):
+                    dtype=resolve_dtype(precision),
+                    enabled=precision != Precision.FP32,
+                ):
                     logits = model(images)
                     loss = criterion(logits, labels)
 
