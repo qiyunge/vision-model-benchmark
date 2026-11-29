@@ -1,9 +1,11 @@
 from time import perf_counter
 
 import torch
+from tqdm.auto import tqdm
 from opentelemetry import trace
 from torch import nn
 from torch.utils.data import DataLoader
+
 
 from ..models.contracts import TrainingMode
 from .accumulator import EpochAccumulator
@@ -46,31 +48,33 @@ def train_epoch(
             torch.cuda.synchronize(device)
 
         start = perf_counter()
+        
+        with tqdm( dataloader, unit="batch", desc="Training", leave=False, dynamic_ncols=True) as progress:
 
-        for images, labels in dataloader:
-            images = images.to(device, non_blocking=True)
-            labels = labels.to(device, non_blocking=True)
+            for images, labels in progress:
+                images = images.to(device, non_blocking=True)
+                labels = labels.to(device, non_blocking=True)
 
-            optimizer.zero_grad(set_to_none=True)
+                optimizer.zero_grad(set_to_none=True)
 
-            with torch.autocast(
-                device_type=device.type,
-                dtype=resolve_dtype(precision),
-                enabled=precision != Precision.FP32,
-            ):
-                logits = model(images)
-                loss = criterion(logits, labels)
+                with torch.autocast(
+                    device_type=device.type,
+                    dtype=resolve_dtype(precision),
+                    enabled=precision != Precision.FP32,
+                ):
+                    logits = model(images)
+                    loss = criterion(logits, labels)
 
-            scaler.scale(loss).backward()
+                scaler.scale(loss).backward()
 
-            if max_grad_norm is not None:
-                scaler.unscale_(optimizer)
-                torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
+                if max_grad_norm is not None:
+                    scaler.unscale_(optimizer)
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
 
-            scaler.step(optimizer)
-            scaler.update()
+                scaler.step(optimizer)
+                scaler.update()
 
-            accumulator.update(loss, logits, labels, criterion)
+                accumulator.update(loss, logits, labels, criterion)
 
         if device.type == "cuda":
             torch.cuda.synchronize(device)
@@ -107,18 +111,20 @@ def evaluate_epoch(
             torch.cuda.synchronize(device)
         start = perf_counter()
 
-        for images, labels in dataloader:
-            images = images.to(device, non_blocking=True)
-            labels = labels.to(device, non_blocking=True)
-            with torch.autocast(
-                device_type=device.type,
+        with tqdm( dataloader, unit="batch", desc="Evaluating", leave=False, dynamic_ncols=True) as progress:
+            for images, labels in progress:
+                images = images.to(device, non_blocking=True)
+                labels = labels.to(device, non_blocking=True)
+                
+                with torch.autocast(
+                    device_type=device.type,
                 dtype=resolve_dtype(precision),
                 enabled=precision != Precision.FP32,
             ):
-                logits = model(images)
-                loss = criterion(logits, labels)
+                    logits = model(images)
+                    loss = criterion(logits, labels)
 
-            accumulator.update(loss, logits, labels, criterion)
+                accumulator.update(loss, logits, labels, criterion)
 
         if device.type == "cuda":
             torch.cuda.synchronize(device)

@@ -2,6 +2,7 @@ import logging
 from time import perf_counter
 
 import torch
+from tqdm.auto import tqdm
 from opentelemetry import trace
 from torch import nn
 from torch.utils.data import DataLoader
@@ -75,14 +76,18 @@ class Trainer:
 
             start = perf_counter()
 
+            
             for epoch in range(1, self.spec.epochs + 1):
+                tqdm.write(
+                                    f"\nEpoch {epoch}/{self.spec.epochs}")
+                
                 record = self._run_epoch(
                     epoch=epoch,
                     train_dataloader=train_dataloader,
                     val_dataloader=val_dataloader,
                     eval_precision=eval_precision,
                 )
-
+                
                 history.append(record)
                 record_epoch_metrics(record)
 

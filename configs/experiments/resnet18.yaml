@@ -23,8 +23,8 @@ model:
   training_mode: from_scratch
 
 training:
-  epochs: 3
-  precision: fp16
+  epochs: 1
+  precision: fp32
   max_grad_norm: null
 
 optimizer:

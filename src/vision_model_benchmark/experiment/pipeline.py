@@ -18,7 +18,7 @@ def run_experiment(
         span.set_attributes(
             {
                 "experiment.name": config.name,
-                "experiment.data.path": str(config.data_path),
+                "experiment.data.path": str(config.data.root),
                 "experiment.seed": config.seed,
                 "experiment.device": config.device,
             }
